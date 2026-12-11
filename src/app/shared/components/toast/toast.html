@@ -1,0 +1,9 @@
+@if (notifications.current(); as n) {
+  <div [attr.role]="n.type === 'error' ? 'alert' : 'status'"
+       class="fixed bottom-6 right-6 z-50 flex max-w-sm items-start gap-3 rounded-2xl border border-white/60 p-4 text-sm shadow-2xl backdrop-blur-xl"
+       [class]="n.type === 'success' ? 'bg-emerald-50/90 text-emerald-800' : 'bg-red-50/90 text-red-800'">
+    <span aria-hidden="true">{{ n.type === 'success' ? '✔' : '⚠' }}</span>
+    <p class="flex-1">{{ n.text }}</p>
+    <button type="button" (click)="notifications.dismiss()" aria-label="Fermer" class="font-bold">×</button>
+  </div>
+}

@@ -10,3 +10,4 @@ export interface Task {
   dueDate?: string;
   description?: string;
 }
+export type TaskDraft = Omit<Task, 'id'>;

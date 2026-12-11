@@ -11,3 +11,4 @@ export interface Project {
   startDate: string;
   budget: number;
 }
+export type ProjectDraft = Omit<Project, 'id' | 'tasks'>;

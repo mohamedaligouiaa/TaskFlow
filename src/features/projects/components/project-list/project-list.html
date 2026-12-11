@@ -1,5 +1,14 @@
 <div class="space-y-6">
-  <!-- Barre d'outils en verre -->
+  @if (loading()) {
+    <p class="text-slate-500" aria-live="polite">Chargement…</p>
+  }
+  @if (error(); as err) {
+    <div role="alert" class="rounded-xl bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200">
+      {{ err }}
+      <button type="button" (click)="reload()" class="ml-2 font-semibold underline">Réessayer</button>
+    </div>
+  }
+
   <div class="flex flex-col gap-3 rounded-2xl border border-white/60 bg-white/50 p-3 shadow-lg shadow-indigo-500/5 backdrop-blur-xl sm:flex-row sm:items-center">
     <label class="relative flex-1">
       <span class="sr-only">Rechercher un projet</span>
@@ -8,34 +17,39 @@
         <path fill-rule="evenodd" clip-rule="evenodd"
               d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.9 3.5l4.3 4.3a1 1 0 01-1.4 1.4l-4.3-4.3A6 6 0 012 8z"/>
       </svg>
-      <input
-        type="text"
-        [(ngModel)]="searchTerm"
-        placeholder="Rechercher un projet…"
-        class="w-full rounded-xl border border-white/70 bg-white/70 py-2.5 pl-10 pr-3 text-sm
-               placeholder:text-slate-400 outline-none transition
-               focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/20"
-      />
+      <input type="text" [value]="q() ?? ''" (input)="onSearch($event)" placeholder="Rechercher un projet…"
+       class="w-full rounded-xl border border-white/70 bg-white/70 py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/20" />
     </label>
 
-    <!-- Filtre segmenté -->
     <div role="group" aria-label="Filtrer les tâches"
          class="inline-flex rounded-xl border border-white/70 bg-white/60 p-1 text-sm">
       @for (f of filters; track f.value) {
-        <button
-          type="button"
-          (click)="taskFilter.set(f.value)"
-          [attr.aria-pressed]="taskFilter() === f.value"
-          class="rounded-lg px-3 py-1.5 font-medium transition focus-visible:outline-none
-                 focus-visible:ring-2 focus-visible:ring-indigo-400"
-          [class]="taskFilter() === f.value
-            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/30'
-            : 'text-slate-600 hover:bg-white/80'">
+        <button type="button" (click)="taskFilter.set(f.value)"
+                [attr.aria-pressed]="taskFilter() === f.value"
+                class="rounded-lg px-3 py-1.5 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                [class]="taskFilter() === f.value
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/30'
+                  : 'text-slate-600 hover:bg-white/80'">
           {{ f.label }}
         </button>
       }
     </div>
+
+    <a routerLink="/projects/new"
+   class="inline-flex min-h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-md shadow-indigo-500/30 transition hover:bg-indigo-700">
+  + Nouveau projet
+</a>
   </div>
+
+  @if (formOpen()) {
+    <section class="rounded-3xl border border-white/60 bg-white/55 p-6 shadow-xl backdrop-blur-xl">
+      <h3 class="mb-4 text-lg font-bold text-slate-900">
+        {{ editingProject() ? 'Modifier le projet' : 'Nouveau projet' }}
+      </h3>
+      <app-project-form [project]="editingProject()" [saving]="saving()"
+                        (save)="onProjectSave($event)" (cancel)="closeForm()" />
+    </section>
+  }
 
   <p class="px-1 text-sm text-slate-500" aria-live="polite">
     {{ filteredProjects().length }} projet(s) affiché(s)
@@ -44,14 +58,14 @@
   <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
     @for (project of filteredProjects(); track project.id) {
       <app-project-card
-        [project]="project"
-        [users]="users()"
-        [showAssignee]="true"
-        [taskFilter]="taskFilter()"
-        (projectSelected)="onProjectSelected($event)"
-        (taskStatusChange)="onTaskStatusChange($event)"
-        (taskDelete)="onTaskDelete($event)"
-      />
+  [project]="project"
+  [users]="users()"
+  [showAssignee]="true"
+  [taskFilter]="taskFilter()"
+  (projectDelete)="onProjectDelete($event)"
+  (taskStatusChange)="onTaskStatusChange($event)"
+  (taskDelete)="onTaskDelete($event)"
+/>
     } @empty {
       <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white/40 p-10 text-center text-slate-500 backdrop-blur">
         <p class="text-3xl">🔍</p>

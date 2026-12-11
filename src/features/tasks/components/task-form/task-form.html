@@ -1,0 +1,93 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="space-y-4">
+
+  <div>
+    <label for="title" class="mb-1 block text-sm font-medium text-slate-700">
+      Titre <span class="text-red-500" aria-hidden="true">*</span>
+    </label>
+    <input id="title" type="text" formControlName="title" autocomplete="off"
+           [class]="fieldClass(form.controls.title)" placeholder="Ex. Développer la page d'accueil" />
+    @if (showError('title', 'required')) {
+      <p class="mt-1 text-xs text-red-600" role="alert">Le titre est obligatoire.</p>
+    } @else if (showError('title', 'minlength')) {
+      <p class="mt-1 text-xs text-red-600" role="alert">Minimum 3 caractères.</p>
+    } @else if (showError('title', 'blank')) {
+      <p class="mt-1 text-xs text-red-600" role="alert">Le titre ne peut pas contenir uniquement des espaces.</p>
+    }
+  </div>
+
+  <div>
+    <label for="description" class="mb-1 block text-sm font-medium text-slate-700">Description</label>
+    <textarea id="description" rows="3" formControlName="description"
+              [class]="fieldClass(form.controls.description)"></textarea>
+    <div class="mt-1 flex justify-between text-xs">
+      <span class="text-red-600" role="alert">
+        @if (showError('description', 'maxlength')) { Maximum 200 caractères. }
+      </span>
+      <span class="text-slate-400">{{ form.controls.description.value.length }}/200</span>
+    </div>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="priority" class="mb-1 block text-sm font-medium text-slate-700">
+        Priorité <span class="text-red-500" aria-hidden="true">*</span>
+      </label>
+      <select id="priority" formControlName="priority" [class]="fieldClass(form.controls.priority)">
+        @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
+      </select>
+    </div>
+
+    <div>
+      <label for="status" class="mb-1 block text-sm font-medium text-slate-700">
+        Statut <span class="text-red-500" aria-hidden="true">*</span>
+      </label>
+      <select id="status" formControlName="status" [class]="fieldClass(form.controls.status)">
+        @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+    </div>
+
+    <div>
+      <label for="dueDate" class="mb-1 block text-sm font-medium text-slate-700">
+        Date d'échéance <span class="text-red-500" aria-hidden="true">*</span>
+      </label>
+      <input id="dueDate" type="date" formControlName="dueDate" [class]="fieldClass(form.controls.dueDate)" />
+      @if (showError('dueDate', 'required')) {
+        <p class="mt-1 text-xs text-red-600" role="alert">La date d'échéance est obligatoire.</p>
+      } @else if (showError('dueDate', 'pastDate')) {
+        <p class="mt-1 text-xs text-red-600" role="alert">La date ne peut pas être dans le passé.</p>
+      }
+    </div>
+
+    <div>
+      <label for="assignee" class="mb-1 block text-sm font-medium text-slate-700">
+        Utilisateur assigné <span class="text-xs font-normal text-slate-400">(facultatif)</span>
+      </label>
+      <select id="assignee" formControlName="assigneeId" [class]="fieldClass(form.controls.assigneeId)">
+        <option [ngValue]="null">Non assignée</option>
+        @for (u of users(); track u.id) { <option [ngValue]="u.id">{{ u.name }}</option> }
+      </select>
+    </div>
+  </div>
+
+  @if (groupError) {
+    <p class="rounded-lg bg-red-50 p-2 text-xs text-red-700 ring-1 ring-red-200" role="alert">
+      Une tâche « Terminé » doit avoir une date d'échéance.
+    </p>
+  }
+
+  <div class="flex flex-wrap justify-end gap-3 pt-1">
+    <button type="button" (click)="cancel.emit()"
+            class="min-h-10 rounded-xl bg-white/70 px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+      Annuler
+    </button>
+    <button type="submit" [disabled]="form.invalid || saving()"
+            class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-md shadow-indigo-500/30 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2">
+      @if (saving()) {
+        <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+        Enregistrement…
+      } @else {
+        {{ isEdit() ? 'Modifier la tâche' : 'Ajouter la tâche' }}
+      }
+    </button>
+  </div>
+</form>

@@ -1,0 +1,37 @@
+<header class="sticky top-0 z-20 border-b border-white/50 bg-white/50 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-6xl items-center gap-3 px-6 py-3">
+    <a routerLink="/projects" class="mr-4 text-xl font-bold tracking-tight text-slate-900">
+      Task<span class="text-indigo-600">Flow</span>
+    </a>
+
+    <nav aria-label="Navigation principale" class="flex flex-1 items-center gap-1 text-sm font-medium text-slate-600">
+      <a routerLink="/projects"
+   routerLinkActive="bg-indigo-600 text-white shadow-md shadow-indigo-500/30"
+   [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
+   class="rounded-lg px-3 py-2 transition hover:bg-white/70">
+  Projets
+</a>
+<!-- ... Utilisateurs et Favoris inchangés ... -->
+<a routerLink="/admin"
+   routerLinkActive="bg-indigo-600 text-white shadow-md shadow-indigo-500/30"
+   class="rounded-lg px-3 py-2 transition hover:bg-white/70">
+  Admin
+</a>
+      <a routerLink="/users"
+         routerLinkActive="bg-indigo-600 text-white shadow-md shadow-indigo-500/30"
+         class="rounded-lg px-3 py-2 transition hover:bg-white/70">
+        Utilisateurs
+      </a>
+      <a routerLink="/favorites"
+         routerLinkActive="bg-indigo-600 text-white shadow-md shadow-indigo-500/30"
+         class="rounded-lg px-3 py-2 transition hover:bg-white/70">
+        ★ Favoris ({{ favorites.count() }})
+      </a>
+    </nav>
+    <button type="button" (click)="auth.toggle()" [attr.aria-pressed]="auth.isAdmin()"
+        class="rounded-lg bg-white/70 px-3 py-2 text-xs font-semibold ring-1 ring-slate-200 transition hover:bg-white"
+        [class]="auth.isAdmin() ? 'text-emerald-700' : 'text-slate-600'">
+  {{ auth.isAdmin() ? '🔓 Mode admin' : '🔒 Visiteur' }}
+</button>
+  </div>
+</header>

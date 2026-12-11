@@ -1,0 +1,113 @@
+<form #f="ngForm" (ngSubmit)="onSubmit(f)" novalidate class="space-y-6">
+
+  <fieldset ngModelGroup="general" #general="ngModelGroup" class="space-y-4">
+    <legend class="mb-1 flex items-center gap-2 text-sm font-semibold text-slate-800">
+      Informations générales
+      <span class="rounded-full px-2 py-0.5 text-xs font-medium"
+            [class]="general.valid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">
+        {{ general.valid ? '✓ complet' : 'à compléter' }}
+      </span>
+    </legend>
+
+    <div>
+      <label for="name" class="mb-1 block text-sm font-medium text-slate-700">
+        Nom du projet <span class="text-red-500" aria-hidden="true">*</span>
+      </label>
+      <input id="name" name="name" type="text" autocomplete="off"
+             [(ngModel)]="model.name" #nom="ngModel" required minlength="3"
+             [class]="fieldClass(nom)" placeholder="Ex. Refonte du portail" />
+      @if (nom.invalid && (nom.touched || nom.dirty)) {
+        <p class="mt-1 text-xs text-red-600" role="alert">
+          @if (nom.errors?.['required']) { Le nom est obligatoire. }
+          @else if (nom.errors?.['minlength']) {
+            Minimum 3 caractères ({{ nom.errors?.['minlength'].actualLength }} saisis).
+          }
+        </p>
+      }
+    </div>
+
+    <div>
+      <label for="description" class="mb-1 block text-sm font-medium text-slate-700">
+        Description <span class="text-red-500" aria-hidden="true">*</span>
+      </label>
+      <textarea id="description" name="description" rows="3"
+                [(ngModel)]="model.description" #desc="ngModel" required minlength="10"
+                [class]="fieldClass(desc)" placeholder="Décrivez le projet…"></textarea>
+      @if (desc.invalid && (desc.touched || desc.dirty)) {
+        <p class="mt-1 text-xs text-red-600" role="alert">
+          @if (desc.errors?.['required']) { La description est obligatoire. }
+          @else if (desc.errors?.['minlength']) {
+            Minimum 10 caractères ({{ desc.errors?.['minlength'].actualLength }} saisis).
+          }
+        </p>
+      }
+    </div>
+
+    <div>
+      <label for="status" class="mb-1 block text-sm font-medium text-slate-700">
+        Statut <span class="text-red-500" aria-hidden="true">*</span>
+      </label>
+      <select id="status" name="status" [(ngModel)]="model.status" #statut="ngModel"
+              required [class]="fieldClass(statut)">
+        @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+      @if (statut.invalid && (statut.touched || statut.dirty)) {
+        <p class="mt-1 text-xs text-red-600" role="alert">Le statut est obligatoire.</p>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset ngModelGroup="finance" #finance="ngModelGroup" class="space-y-4">
+    <legend class="mb-1 flex items-center gap-2 text-sm font-semibold text-slate-800">
+      Informations financières et planning
+      <span class="rounded-full px-2 py-0.5 text-xs font-medium"
+            [class]="finance.valid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">
+        {{ finance.valid ? '✓ complet' : 'à compléter' }}
+      </span>
+    </legend>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="startDate" class="mb-1 block text-sm font-medium text-slate-700">
+          Date de début <span class="text-red-500" aria-hidden="true">*</span>
+        </label>
+        <input id="startDate" name="startDate" type="date"
+               [(ngModel)]="model.startDate" #debut="ngModel" required [class]="fieldClass(debut)" />
+        @if (debut.invalid && (debut.touched || debut.dirty)) {
+          <p class="mt-1 text-xs text-red-600" role="alert">La date de début est obligatoire.</p>
+        }
+      </div>
+
+      <div>
+        <label for="budget" class="mb-1 block text-sm font-medium text-slate-700">
+          Budget (TND) <span class="text-red-500" aria-hidden="true">*</span>
+        </label>
+        <input id="budget" name="budget" type="number" step="0.01"
+               [(ngModel)]="model.budget" #budget="ngModel" required min="0.01"
+               [class]="fieldClass(budget)" placeholder="15000" />
+        @if (budget.invalid && (budget.touched || budget.dirty)) {
+          <p class="mt-1 text-xs text-red-600" role="alert">
+            @if (budget.errors?.['required']) { Le budget est obligatoire. }
+            @else if (budget.errors?.['min']) { Le budget doit être supérieur à 0. }
+          </p>
+        }
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="flex flex-wrap justify-end gap-3 pt-2">
+    <button type="button" (click)="cancel.emit()"
+            class="min-h-10 rounded-xl bg-white/70 px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+      Annuler
+    </button>
+    <button type="submit" [disabled]="f.invalid || saving()"
+            class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-md shadow-indigo-500/30 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2">
+      @if (saving()) {
+        <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+        Enregistrement…
+      } @else {
+        {{ isEdit() ? 'Modifier le projet' : 'Ajouter le projet' }}
+      }
+    </button>
+  </div>
+</form>

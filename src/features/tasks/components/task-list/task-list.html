@@ -7,9 +7,10 @@
         [assigneeName]="assigneeName(task)"
         (taskStatusChange)="taskStatusChange.emit({ taskId: task.id, status: $event })"
         (taskDelete)="taskDelete.emit(task.id)"
+        (taskEdit)="taskEdit.emit(task)"
       />
     </li>
   } @empty {
-    <li class="text-sm text-gray-400 italic">Aucune tâche</li>
+    <li class="text-sm italic text-slate-400">Aucune tâche</li>
   }
 </ul>
